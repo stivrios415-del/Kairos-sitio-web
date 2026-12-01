@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   IoHomeOutline, IoSchoolOutline, IoBarChartOutline, IoAnalyticsOutline,
-  IoLogOutOutline, IoBusinessOutline, IoSwapHorizontalOutline,
+  IoLogOutOutline, IoBusinessOutline, IoMailOutline, IoSwapHorizontalOutline,
 } from 'react-icons/io5';
 import { FiUsers, FiBookOpen, FiCopy, FiUser, FiFileText, FiBarChart2, FiShield, FiArrowUp } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
@@ -9,12 +9,16 @@ import { useAuth } from '../context/AuthContext';
 const PROFESOR = [
   { to: '/', label: 'Inicio', icon: IoHomeOutline, end: true },
   { to: '/asistencia', label: 'Tomar asistencia', icon: IoSchoolOutline },
+  { to: '/excusas', label: 'Excusas', icon: IoMailOutline },
   { to: '/reportes', label: 'Reportes', icon: IoBarChartOutline },
   { to: '/estadisticas', label: 'Estadísticas', icon: IoAnalyticsOutline },
 ];
 const INDEP = [{ to: '/', label: 'Mi panel', icon: IoSchoolOutline, end: true }];
 const COORD_SIN_COLEGIO = [{ to: '/colegios', label: 'Mis colegios', icon: IoBusinessOutline }];
-const COORD_CON_COLEGIO = [{ to: '/', label: 'Inicio', icon: IoHomeOutline, end: true }];
+const COORD_CON_COLEGIO = [
+  { to: '/', label: 'Inicio', icon: IoHomeOutline, end: true },
+  { to: '/excusas', label: 'Excusas', icon: IoMailOutline },
+];
 const ADMIN = [
   { to: '/admin/profesores', label: 'Profesores', icon: FiUsers },
   { to: '/admin/clases', label: 'Clases', icon: FiBookOpen },

@@ -5,11 +5,12 @@ import {
 } from 'recharts';
 import {
   IoPeopleOutline, IoCheckmarkCircleOutline, IoCloseCircleOutline, IoSchoolOutline,
-  IoRefreshOutline, IoClipboardOutline, IoTimeOutline
+  IoRefreshOutline, IoClipboardOutline,
 } from 'react-icons/io5';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { Btn, Vacio } from '../components/ui';
+import Pendientes from '../components/Pendientes';
 
 const VERDE = '#10B981';
 const AZUL = '#0EA5E9';
@@ -35,14 +36,11 @@ function Hace({ iso }) {
 
 export default function Panel() {
   const { perfil, inst } = useAuth();
-  // ✅ NUEVO: Verificamos si es coordinador
-  const coord = perfil.rol === 'coordinador'; 
+  const coord = perfil.rol === 'coordinador';
   const esAdmin = perfil.rol === 'admin';
   const color = inst?.color_primario || '#143C65';
-  
-  // ✅ MODIFICADO: Por defecto, los coordinadores ven toda la institución
-  const [alcance, setAlcance] = useState(coord ? 'institucion' : 'mias'); 
-  
+  // El coordinador no tiene clases propias: ve todo el colegio
+  const [alcance, setAlcance] = useState(coord ? 'institucion' : 'mias');
   const [d, setD] = useState(null);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -98,7 +96,6 @@ export default function Panel() {
           </p>
         </div>
         <div className="fila" style={{ alignItems: 'center' }}>
-          {/* ✅ NOTA: Si quieres que el coordinador también vea los botones, cambia esAdmin por (esAdmin || coord) */}
           {esAdmin && (
             <div className="seg" style={{ margin: 0 }}>
               <button type="button" className={alcance === 'mias' ? 'on' : ''} onClick={() => setAlcance('mias')}>Mis clases</button>
@@ -122,7 +119,8 @@ export default function Panel() {
           detalle={pendientes.length ? `${pendientes.length} por iniciar` : 'Todas iniciadas'} />
       </div>
 
-      {d.clasesTotal === 0 && null}
+      {!coord && <Pendientes refresco={d.actualizadoEn} />}
+
       {hoy.clasesTotal === 0 ? (
         <div className="card"><Vacio icon={IoSchoolOutline} texto="No tienes clases asignadas." /></div>
       ) : (

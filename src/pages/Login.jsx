@@ -80,7 +80,7 @@ export default function Login() {
     setError(''); setAviso(''); setCargando(true);
     try {
       if (registro) {
-        if (password.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
+        if (password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
         const res = await fetch(`${API}/profesor-independiente/registro`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -171,7 +171,7 @@ export default function Login() {
         <label>Contraseña
           <div className="inp"><IoLockClosedOutline size={18} color="#9CA3AF" />
             <input type={ver ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)}
-              placeholder={registro ? 'Mínimo 6 caracteres' : 'Tu contraseña'} required />
+              placeholder={registro ? 'Mínimo 8 caracteres' : 'Tu contraseña'} required />
             <button type="button" className="link" onClick={() => setVer((v) => !v)} aria-label="Mostrar u ocultar contraseña">
               {ver ? <IoEyeOffOutline size={18} /> : <IoEyeOutline size={18} />}
             </button>

@@ -138,7 +138,7 @@ export default function Estadisticas({ global = false }) {
             <div key={i} className="item">
               <strong>{x.nombre} {x.apellido}</strong>
               <span className="muted">{x.grado}° {x.seccion} · {x.carrera}</span>
-              <span className="rojo">Faltas: {x.faltas} / {x.totalDias} días</span>
+              <span className="rojo">Faltas: {x.faltas} de {x.totalDias} clases</span>
             </div>
           ))}
         </div>
@@ -149,7 +149,7 @@ export default function Estadisticas({ global = false }) {
             <div key={i} className="item">
               <strong>{x.nombre} {x.apellido}</strong>
               <span className="muted">{x.grado}° {x.seccion} · {x.carrera}</span>
-              <span className="verde">Asistencias: {x.asistencias} / {x.totalDias}</span>
+              <span className="verde">Asistencias: {x.asistencias} de {x.totalDias} clases</span>
             </div>
           ))}
         </div>

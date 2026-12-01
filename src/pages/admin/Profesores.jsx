@@ -23,7 +23,7 @@ export default function Profesores() {
 
   const registrar = async (e) => {
     e.preventDefault();
-    if (form.password.length < 6) return setAviso({ tipo: 'error', texto: 'La contraseña debe tener al menos 6 caracteres.' });
+    if (form.password.length < 8) return setAviso({ tipo: 'error', texto: 'La contraseña debe tener al menos 8 caracteres.' });
     setGuardando(true); setAviso(null);
     try {
       await api('/admin/profesores', {

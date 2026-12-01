@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   IoCheckmarkCircleOutline, IoCameraOutline, IoCheckmarkDoneOutline,
-  IoTrashOutline, IoRefreshOutline, IoCloseOutline, IoCheckmark
+  IoTrashOutline, IoRefreshOutline, IoCloseOutline, IoCheckmark, IoListOutline,
 } from 'react-icons/io5';
 import { supabase } from '../lib/supabase';
-import { api, fechaHoy } from '../lib/api';
+import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import QrScanner from '../components/QrScanner';
+import ListaRapida from '../components/ListaRapida';
 import { Btn, Aviso } from '../components/ui';
 
 export default function Asistencia() {
@@ -21,7 +22,8 @@ export default function Asistencia() {
   const [eliminandoId, setEliminandoId] = useState(null);
   const inputRef = useRef(null);
 
-  // ✅ NUEVO ESTADO: Guarda al alumno para mostrar la ventanita
+  const [listaRapida, setListaRapida] = useState(false);
+  // Alumno que se muestra en la ventana de confirmación
   const [alumnoRegistrado, setAlumnoRegistrado] = useState(null);
 
   const cargarLista = useCallback(async () => {
@@ -51,9 +53,7 @@ export default function Asistencia() {
     try {
       const r = await api('/asistencia', { method: 'POST', body: { cedula: c, materiaId: clase.id } });
       
-      // ✅ AQUÍ ACTIVAMOS LA VENTANITA
-      setAlumnoRegistrado(r.estudiante); 
-      
+      setAlumnoRegistrado(r.estudiante);
       setAviso({ tipo: 'ok', texto: `✓ ${r.estudiante.nombre} ${r.estudiante.apellido} — ${r.hora}` });
       setCedula('');
       await cargarLista();
@@ -87,11 +87,11 @@ export default function Asistencia() {
     try {
       const r = await api('/asistencia/finalizar-clase', {
         method: 'POST',
-        body: { materiaId: clase.id, nombreProfesor: perfil.nombre, nombreMateria: clase.nombre },
+        body: { materiaId: clase.id },
       });
       setAviso({
         tipo: 'ok',
-        texto: r.yaFinalizada ? r.mensaje : `Clase finalizada. Presentes: ${r.presentes} · Ausentes: ${r.ausentes}`,
+        texto: r.yaFinalizada ? r.mensaje : `Clase finalizada. Presentes: ${r.presentes} · Excusados: ${r.excusados ?? 0} · Ausentes: ${r.ausentes}`,
       });
     } catch (e) {
       setAviso({ tipo: 'error', texto: e.message });
@@ -121,6 +121,9 @@ export default function Asistencia() {
             value={cedula} onChange={(e) => setCedula(e.target.value)} disabled={!clase || ocupado}
           />
           <Btn icon={IoCheckmarkCircleOutline} disabled={!clase || ocupado}>Registrar</Btn>
+          <Btn type="button" icon={IoListOutline} variant="sec" onClick={() => setListaRapida(true)} disabled={!clase || ocupado}>
+            Lista rápida
+          </Btn>
           <Btn type="button" icon={IoCameraOutline} variant="sec" onClick={() => setCamara((v) => !v)} disabled={!clase}>
             {camara ? 'Cerrar cámara' : 'Escanear QR'}
           </Btn>
@@ -164,7 +167,20 @@ export default function Asistencia() {
         </div>
       </div>
 
-      {/* ✅ VENTANITA QUE APARECE AL REGISTRAR AL ALUMNO */}
+      {listaRapida && clase && (
+        <ListaRapida
+          clase={clase}
+          registrados={new Set(visibles.map((i) => i.estudiante?.cedula))}
+          onClose={() => setListaRapida(false)}
+          onGuardado={(r) => {
+            setListaRapida(false);
+            setAviso({ tipo: 'ok', texto: `Lista guardada: ${r.guardados} alumno(s) presentes.` });
+            cargarLista();
+          }}
+        />
+      )}
+
+      {/* Confirmación al registrar un alumno */}
       {alumnoRegistrado && (
         <div className="modal-alumno-overlay" onClick={() => setAlumnoRegistrado(null)}>
           <div className="modal-alumno-card" onClick={(e) => e.stopPropagation()}>
@@ -177,7 +193,7 @@ export default function Asistencia() {
               {alumnoRegistrado.foto_url ? (
                 <img src={alumnoRegistrado.foto_url} alt="Estudiante" />
               ) : (
-                <span>{alumnoRegistrado.nombre[0]}{alumnoRegistrado.apellido[0]}</span>
+                <span>{alumnoRegistrado.nombre?.[0]}{alumnoRegistrado.apellido?.[0]}</span>
               )}
             </div>
             

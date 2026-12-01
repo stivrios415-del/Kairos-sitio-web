@@ -413,3 +413,10 @@ input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--p);curs
 .destino.egresa{color:#92400E;font-weight:600}
 .alumnos-grado{margin-top:12px;max-height:380px;overflow:auto}
 .alumnos-grado td{padding:7px 8px}
+
+/* ── Lista rápida ── */
+.lista-rapida { max-height: 50vh; overflow-y: auto; margin-top: 10px; border: 1px solid #e4e7f2; border-radius: 12px; }
+.lista-item { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #f1f3f9; cursor: pointer; }
+.lista-item:last-child { border-bottom: 0; }
+.lista-item span { flex: 1; }
+.lista-item input { width: 18px; height: 18px; flex: none; }
