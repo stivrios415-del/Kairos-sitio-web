@@ -3,6 +3,7 @@ import { IoSearchOutline, IoDownloadOutline, IoDocumentTextOutline } from 'react
 import { api, fechaHoy } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { Btn } from '../components/ui';
+import ReunionPadres from '../components/ReunionPadres';
 
 const LIMITE = 500;
 
@@ -78,6 +79,8 @@ export default function Reportes({ global = false }) {
         )}
         {cargando && <p className="muted">Si el servidor estaba dormido, la primera consulta puede tardar hasta un minuto.</p>}
       </div>
+
+      <ReunionPadres nombreProfesor={quien} />
 
       <div className="card">
         <h3>Resultados: {filas.length}</h3>
