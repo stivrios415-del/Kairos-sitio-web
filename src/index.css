@@ -90,7 +90,7 @@ td{padding:10px 8px;border-bottom:1px solid #F3F4F6}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form .fila{justify-content:flex-end;margin-top:6px}
 
-@media(max-width:800px){.app{flex-direction:column}.side{width:100%;height:auto;position:static;border-radius:0 0 24px 24px}.dos,.row2{grid-template-columns:1fr}.main{padding:16px}}
+@media(max-width:800px){.dos,.row2{grid-template-columns:1fr}.main{padding:16px}}
 .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:16px;width:fit-content;max-width:100%;overflow-x:auto}
 .tab{border:0;background:none;padding:9px 16px;border-radius:10px;font-weight:600;color:var(--sec);cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-family:inherit;white-space:nowrap}
 .tab.on{background:var(--p);color:#fff}
@@ -420,3 +420,40 @@ input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--p);curs
 .lista-item:last-child { border-bottom: 0; }
 .lista-item span { flex: 1; }
 .lista-item input { width: 18px; height: 18px; flex: none; }
+
+/* ── Menú en el teléfono: barra superior + menú lateral deslizable ── */
+.barra-movil, .fondo-menu { display: none; }
+.btn-menu { background: none; border: 0; color: inherit; padding: 6px; border-radius: 10px; cursor: pointer; display: flex; }
+.btn-menu:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.side .cerrar-menu { display: none; } /* la X solo existe en el teléfono */
+
+@media (max-width: 800px) {
+  .app { flex-direction: column; }
+  .barra-movil {
+    display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 30;
+    background: var(--p); color: #fff; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+  }
+  .barra-movil strong { flex: 1; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra-movil img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; background: #fff; }
+
+  .side {
+    position: fixed; top: 0; left: 0; z-index: 50; width: min(290px, 84vw); height: 100dvh;
+    border-radius: 0 24px 24px 0; transform: translateX(-105%); transition: transform .25s ease;
+    padding-top: max(22px, env(safe-area-inset-top)); padding-bottom: max(22px, env(safe-area-inset-bottom));
+    box-shadow: 4px 0 24px rgba(0, 0, 0, .25);
+  }
+  .menu-abierto .side { transform: none; }
+  .side nav a { padding: 13px 12px; font-size: 15px; } /* más fácil de tocar con el dedo */
+  .side .cerrar-menu { display: flex; position: absolute; top: max(14px, env(safe-area-inset-top)); right: 12px; color: #fff; }
+  .side .brand { padding-right: 40px; }
+
+  .fondo-menu {
+    display: block; position: fixed; inset: 0; z-index: 40; background: rgba(15, 23, 42, .45);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  .menu-abierto .fondo-menu { opacity: 1; pointer-events: auto; }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+  .side, .fondo-menu { transition: none; }
+}

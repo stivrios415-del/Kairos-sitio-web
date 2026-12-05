@@ -1,7 +1,8 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   IoHomeOutline, IoSchoolOutline, IoBarChartOutline, IoAnalyticsOutline,
-  IoLogOutOutline, IoBusinessOutline, IoMailOutline, IoSwapHorizontalOutline,
+  IoLogOutOutline, IoBusinessOutline, IoMailOutline, IoMenuOutline, IoCloseOutline, IoSwapHorizontalOutline,
 } from 'react-icons/io5';
 import { FiUsers, FiBookOpen, FiCopy, FiUser, FiFileText, FiBarChart2, FiShield, FiArrowUp } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
@@ -29,13 +30,29 @@ const ADMIN = [
   { to: '/admin/promocion', label: 'Cierre de año', icon: FiArrowUp },
 ];
 
-const Item = ({ to, label, icon: Icon, end }) => (
-  <NavLink to={to} end={end}><Icon size={18} />{label}</NavLink>
+const Item = ({ to, label, icon: Icon, end, onClick }) => (
+  <NavLink to={to} end={end} onClick={onClick}><Icon size={18} />{label}</NavLink>
 );
+
+// Título de la barra superior en el teléfono: la opción del menú que coincide con la ruta
+const tituloDe = (ruta, opciones) =>
+  opciones.find((o) => (o.end ? ruta === o.to : ruta.startsWith(o.to)))?.label || 'Kairos Assist';
 
 export default function Layout() {
   const { perfil, inst, logout, esAdminEfectivo, salirDeColegio } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // Menú lateral en el teléfono (en computadora siempre está visible)
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const cerrarMenu = () => setMenuAbierto(false);
+
+  useEffect(() => {
+    if (!menuAbierto) return undefined;
+    const alPulsar = (e) => { if (e.key === 'Escape') setMenuAbierto(false); };
+    document.addEventListener('keydown', alPulsar);
+    document.body.style.overflow = 'hidden'; // la página de atrás no se desplaza
+    return () => { document.removeEventListener('keydown', alPulsar); document.body.style.overflow = ''; };
+  }, [menuAbierto]);
   const indep = perfil.rol === 'independiente';
   const coord = perfil.rol === 'coordinador';
 
@@ -48,13 +65,29 @@ export default function Layout() {
     : coord ? 'Coordinador de red'
     : perfil.rol === 'admin' ? 'Administrador' : 'Profesor';
 
-  const cambiarColegio = () => { salirDeColegio(); navigate('/colegios'); };
+  const cambiarColegio = () => { cerrarMenu(); salirDeColegio(); navigate('/colegios'); };
+  const titulo = tituloDe(pathname, [...items, ...(esAdminEfectivo ? ADMIN : [])]);
+  const logo = !indep && inst?.logo_url;
 
   return (
-    <div className="app" style={style}>
-      <aside className="side">
+    <div className={`app${menuAbierto ? ' menu-abierto' : ''}`} style={style}>
+      {/* Solo en el teléfono */}
+      <header className="barra-movil">
+        <button type="button" className="btn-menu" onClick={() => setMenuAbierto(true)}
+          aria-label="Abrir menú" aria-expanded={menuAbierto} aria-controls="menu-lateral">
+          <IoMenuOutline size={26} />
+        </button>
+        <strong>{titulo}</strong>
+        {logo ? <img src={inst.logo_url} alt="" /> : <span style={{ width: 34 }} />}
+      </header>
+      <div className="fondo-menu" onClick={cerrarMenu} aria-hidden="true" />
+
+      <aside className="side" id="menu-lateral">
+        <button type="button" className="btn-menu cerrar-menu" onClick={cerrarMenu} aria-label="Cerrar menú">
+          <IoCloseOutline size={24} />
+        </button>
         <div className="brand">
-          {!indep && inst?.logo_url && <img src={inst.logo_url} alt="" />}
+          {logo && <img src={inst.logo_url} alt="" />}
           <div>
             <small>
               {indep ? 'PANEL DEL PROFESOR'
@@ -66,11 +99,11 @@ export default function Layout() {
         </div>
         <nav>
           {!indep && !coord && <span className="navsec">Profesor</span>}
-          {items.map((i) => <Item key={i.to} {...i} />)}
+          {items.map((i) => <Item key={i.to} {...i} onClick={cerrarMenu} />)}
           {esAdminEfectivo && (
             <>
               <span className="navsec"><FiShield size={12} /> Administración</span>
-              {ADMIN.map((i) => <Item key={i.to} {...i} />)}
+              {ADMIN.map((i) => <Item key={i.to} {...i} onClick={cerrarMenu} />)}
             </>
           )}
         </nav>
