@@ -11,7 +11,7 @@ import FormColegio from '../components/FormColegio';
 const MAX_COLEGIOS = 5;
 
 export default function Colegios() {
-  const { perfil, colegios, elegirColegio, recargarColegios } = useAuth();
+  const { perfil, colegios, inst, elegirColegio, salirDeColegio, recargarColegios } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -31,6 +31,13 @@ export default function Colegios() {
     setAviso(formulario === 'nuevo'
       ? { tipo: 'ok', texto: `Colegio "${c.nombre}" agregado. Código para sus profesores: ${c.codigo}` }
       : { tipo: 'ok', texto: 'Cambios guardados.' });
+    recargarColegios();
+  };
+
+  const alEliminar = (c, r) => {
+    setFormulario(null);
+    if (inst?.id === c.id) salirDeColegio(); // estaba administrando justo ese colegio
+    setAviso({ tipo: 'ok', texto: `"${c.nombre}" se eliminó de tu red. ${r.profesoresDesactivados} profesor(es) desactivado(s).` });
     recargarColegios();
   };
 
@@ -101,6 +108,7 @@ export default function Colegios() {
           colegio={formulario === 'nuevo' ? null : formulario}
           onClose={() => setFormulario(null)}
           onGuardado={alGuardar}
+          onEliminado={alEliminar}
         />
       )}
     </>

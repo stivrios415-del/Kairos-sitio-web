@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IoImageOutline, IoSchoolOutline } from 'react-icons/io5';
 import { api } from '../lib/api';
 import { Aviso, Btn, Modal } from './ui';
+import EliminarColegio from './EliminarColegio';
 
 const LADO_LOGO = 256; // px: suficiente para la tarjeta y liviano para el internet rural
 
@@ -24,7 +25,7 @@ function reducirLogo(archivo) {
 }
 
 // Agregar (colegio = null) o editar un colegio de la red del coordinador
-export default function FormColegio({ colegio, onClose, onGuardado }) {
+export default function FormColegio({ colegio, onClose, onGuardado, onEliminado }) {
   const nuevo = !colegio;
   const [nombre, setNombre] = useState(colegio?.nombre || '');
   const [esRural, setEsRural] = useState(colegio ? !!colegio.es_rural : true);
@@ -115,6 +116,7 @@ export default function FormColegio({ colegio, onClose, onGuardado }) {
           <Btn disabled={guardando}>{guardando ? 'Guardando…' : nuevo ? 'Agregar colegio' : 'Guardar cambios'}</Btn>
         </div>
       </form>
+      {!nuevo && <EliminarColegio colegio={colegio} onEliminado={onEliminado} />}
     </Modal>
   );
 }

@@ -471,3 +471,11 @@ input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--p);curs
 .form-colegio .check input { width: 18px; height: 18px; flex: none; }
 .color-input { width: 64px; height: 40px; padding: 4px; }
 .col-head { align-items: flex-start; }
+
+/* ── Zona de peligro (eliminar colegio) ── */
+.zona-peligro { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+.zona-peligro.abierta { border: 1.5px solid #FCA5A5; background: var(--danger-soft); border-radius: 16px; padding: 16px; }
+.zona-peligro strong { color: #991B1B; display: flex; align-items: center; gap: 6px; }
+.zona-peligro ul { margin: 0; padding-left: 18px; color: #7F1D1D; font-size: 13px; line-height: 1.6; }
+.zona-peligro label b { color: var(--text); }
+.zona-peligro input[aria-invalid="true"] { border-color: #FCA5A5; }
