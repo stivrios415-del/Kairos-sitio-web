@@ -1,11 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   IoPeopleOutline, IoPersonOutline, IoCheckmarkCircleOutline, IoTimeOutline,
-  IoRefreshOutline, IoArrowForward, IoSchoolOutline,
+  IoRefreshOutline, IoArrowForward, IoSchoolOutline, IoAddOutline, IoCreateOutline, IoKeyOutline,
 } from 'react-icons/io5';
 import { useAuth } from '../context/AuthContext';
-import { Btn, Vacio } from '../components/ui';
+import { Btn, Vacio, Aviso } from '../components/ui';
+import FormColegio from '../components/FormColegio';
+
+const MAX_COLEGIOS = 5;
 
 export default function Colegios() {
   const { perfil, colegios, elegirColegio, recargarColegios } = useAuth();
@@ -16,7 +19,20 @@ export default function Colegios() {
     return () => clearInterval(t);
   }, [recargarColegios]);
 
+  // null = cerrado, 'nuevo' = agregar, objeto = editar ese colegio
+  const [formulario, setFormulario] = useState(null);
+  const [aviso, setAviso] = useState(null);
+  const lleno = colegios.length >= MAX_COLEGIOS;
+
   const entrar = (c) => { elegirColegio(c); navigate('/'); };
+
+  const alGuardar = (c, { cerrar }) => {
+    if (cerrar) setFormulario(null);
+    setAviso(formulario === 'nuevo'
+      ? { tipo: 'ok', texto: `Colegio "${c.nombre}" agregado. Código para sus profesores: ${c.codigo}` }
+      : { tipo: 'ok', texto: 'Cambios guardados.' });
+    recargarColegios();
+  };
 
   return (
     <>
@@ -25,11 +41,22 @@ export default function Colegios() {
           <h2>{perfil.red?.nombre || 'Mis colegios'}</h2>
           <p className="sub" style={{ margin: 0 }}>Elige un colegio para administrar sus maestros, alumnos, reportes y estadísticas.</p>
         </div>
-        <Btn icon={IoRefreshOutline} variant="sec sm" onClick={recargarColegios}>Actualizar</Btn>
+        <div className="fila">
+          <Btn icon={IoRefreshOutline} variant="sec sm" onClick={recargarColegios}>Actualizar</Btn>
+          <Btn icon={IoAddOutline} variant="sm" onClick={() => setFormulario('nuevo')} disabled={lleno}
+            title={lleno ? `Máximo ${MAX_COLEGIOS} colegios por red` : ''}>
+            Agregar colegio ({colegios.length}/{MAX_COLEGIOS})
+          </Btn>
+        </div>
       </div>
+      <Aviso aviso={aviso} />
+      {aviso && <div style={{ height: 14 }} />}
 
       {colegios.length === 0 ? (
-        <div className="card"><Vacio icon={IoSchoolOutline} texto="Tu red todavía no tiene colegios asignados." /></div>
+        <div className="card">
+          <Vacio icon={IoSchoolOutline} texto="Tu red todavía no tiene colegios. Agrega el primero." />
+          <div style={{ textAlign: 'center' }}><Btn icon={IoAddOutline} onClick={() => setFormulario('nuevo')}>Agregar colegio</Btn></div>
+        </div>
       ) : (
         <div className="colegios">
           {colegios.map((c) => {
@@ -38,10 +65,14 @@ export default function Colegios() {
               <div key={c.id} className="colegio" style={{ '--c': color }}>
                 <div className="col-head">
                   <span className="col-logo">{c.logo_url ? <img src={c.logo_url} alt="" /> : (c.nombre || '?')[0]}</span>
-                  <div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
                     <strong>{c.nombre}</strong>
                     {c.es_rural && <div className="muted">Colegio rural</div>}
+                    {c.codigo && <div className="muted" title="Los profesores escriben este código para entrar"><IoKeyOutline size={12} /> Código: <b>{c.codigo}</b></div>}
                   </div>
+                  <button type="button" className="link" onClick={() => setFormulario(c)} aria-label={`Editar ${c.nombre}`} title="Editar nombre y logo">
+                    <IoCreateOutline size={20} />
+                  </button>
                 </div>
 
                 <div className="col-stats">
@@ -63,6 +94,14 @@ export default function Colegios() {
             );
           })}
         </div>
+      )}
+
+      {formulario && (
+        <FormColegio
+          colegio={formulario === 'nuevo' ? null : formulario}
+          onClose={() => setFormulario(null)}
+          onGuardado={alGuardar}
+        />
       )}
     </>
   );
